@@ -1,11 +1,14 @@
 package com.tuneup.tuneup.booking;
 
+import com.stripe.model.checkout.Session;
 import com.tuneup.tuneup.booking.dto.BookingResponse;
+import com.tuneup.tuneup.booking.dto.CheckoutResponse;
 import com.tuneup.tuneup.booking.dto.CreateBookingRequest;
 import com.tuneup.tuneup.catalog.ServiceOffering;
 import com.tuneup.tuneup.catalog.ServiceOfferingRepository;
 import com.tuneup.tuneup.common.NotFoundException;
 import com.tuneup.tuneup.common.SlotUnavailableException;
+import com.tuneup.tuneup.payment.PaymentService;
 import com.tuneup.tuneup.user.UserAccount;
 import com.tuneup.tuneup.user.UserAccountRepository;
 import org.springframework.stereotype.Service;
@@ -24,16 +27,18 @@ public class BookingService {
     private final BookingRepository bookings;
     private final ServiceOfferingRepository services;
     private final UserAccountRepository users;
+    private final PaymentService payments;
 
     public BookingService(BookingRepository bookings, ServiceOfferingRepository services,
-                          UserAccountRepository users) {
+                          UserAccountRepository users, PaymentService payments) {
         this.bookings = bookings;
         this.services = services;
         this.users = users;
+        this.payments = payments;
     }
 
     @Transactional
-    public BookingResponse create(String customerEmail, CreateBookingRequest req) {
+    public CheckoutResponse create(String customerEmail, CreateBookingRequest req) {
         UserAccount customer = users.findByEmail(customerEmail)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         ServiceOffering service = services.findById(req.serviceId())
@@ -48,7 +53,10 @@ public class BookingService {
 
         Booking booking = bookings.save(new Booking(customer, service, start, end,
                 req.address(), req.pianoType(), req.pianoNotes()));
-        return BookingResponse.from(booking);
+
+        Session session = payments.createDepositCheckout(booking);
+        booking.setStripeSessionId(session.getId());
+        return new CheckoutResponse(booking.getId(), session.getUrl());
     }
 
     @Transactional(readOnly = true)

@@ -1,6 +1,7 @@
 package com.tuneup.tuneup.booking;
 
 import com.tuneup.tuneup.booking.dto.BookingResponse;
+import com.tuneup.tuneup.booking.dto.CheckoutResponse;
 import com.tuneup.tuneup.booking.dto.CreateBookingRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,8 +23,8 @@ public class BookingController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BookingResponse create(@AuthenticationPrincipal OidcUser user,
-                                  @Valid @RequestBody CreateBookingRequest request) {
+    public CheckoutResponse create(@AuthenticationPrincipal OidcUser user,
+                                   @Valid @RequestBody CreateBookingRequest request) {
         return bookingService.create(user.getEmail(), request);
     }
 

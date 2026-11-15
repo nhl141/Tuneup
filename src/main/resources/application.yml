@@ -5,3 +5,14 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid,profile,email
+app:
+  admin-emails: ${ADMIN_EMAILS:}
+  base-url: ${APP_BASE_URL:http://localhost:8080}

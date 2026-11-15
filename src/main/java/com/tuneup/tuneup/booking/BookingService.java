@@ -78,4 +78,17 @@ public class BookingService {
         booking.setStatus(newStatus);
         return BookingResponse.from(booking);
     }
+    @Transactional
+    public void markPaid(String stripeSessionId) {
+        bookings.findByStripeSessionId(stripeSessionId)
+                .filter(b -> b.getStatus() == BookingStatus.PENDING_PAYMENT)
+                .ifPresent(b -> b.setStatus(BookingStatus.CONFIRMED));
+    }
+
+    @Transactional
+    public void markExpired(String stripeSessionId) {
+        bookings.findByStripeSessionId(stripeSessionId)
+                .filter(b -> b.getStatus() == BookingStatus.PENDING_PAYMENT)
+                .ifPresent(b -> b.setStatus(BookingStatus.CANCELLED));
+    }
 }

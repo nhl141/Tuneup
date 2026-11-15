@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Cache Node and npm
+        uses: actions/cache@v4
+        with:
+          path: |
+            frontend/node
+            ~/.npm
+          key: node-${{ hashFiles('pom.xml', 'frontend/package-lock.json') }}
+
+      # Builds the React app (frontend-maven-plugin), compiles, and runs the tests.
+      # Tests use Testcontainers, which needs the Docker daemon the runner provides.
+      - name: Build and test
+        run: ./mvnw -B verify

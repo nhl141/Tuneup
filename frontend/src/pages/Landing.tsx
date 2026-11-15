@@ -104,10 +104,10 @@ function PianoArt() {
         </div>
         <svg viewBox="0 0 400 150" className="mt-4 w-full">
           {white.map((_, i) => (
-            <rect key={i} x={i * 40 + 1} y="0" width="38" height="150" rx="5" className="fill-background stroke-border" />
+            <rect key={i} x={i * 40 + 1} y="0" width="38" height="150" rx="5" className="fill-[oklch(0.985_0.008_85)] stroke-[oklch(0.85_0.012_80)]" />
           ))}
           {blackAfter.map((i) => (
-            <rect key={i} x={i * 40 + 27} y="0" width="26" height="92" rx="4" className="fill-foreground" />
+            <rect key={i} x={i * 40 + 27} y="0" width="26" height="92" rx="4" className="fill-[oklch(0.19_0.012_60)]" />
           ))}
         </svg>
       </div>

@@ -27,6 +27,9 @@
 		<url/>
 	</scm>
 	<properties>
+		<node.version>v26.13.1</node.version>
+		<!-- -Dskip.npm skips the frontend build (backend-only work, tests) -->
+		<skip.npm>false</skip.npm>
 		<java.version>25</java.version>
 	</properties>
 	<dependencies>
@@ -150,6 +153,34 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>com.github.eirslett</groupId>
+				<artifactId>frontend-maven-plugin</artifactId>
+				<version>2.0.2</version>
+				<configuration>
+					<workingDirectory>frontend</workingDirectory>
+					<installDirectory>frontend</installDirectory>
+					<nodeVersion>${node.version}</nodeVersion>
+				</configuration>
+				<executions>
+					<execution>
+						<id>install-node-and-npm</id>
+						<goals><goal>install-node-and-npm</goal></goals>
+						<configuration><skip>${skip.npm}</skip></configuration>
+					</execution>
+					<execution>
+						<id>npm-ci</id>
+						<goals><goal>npm</goal></goals>
+						<configuration><arguments>ci</arguments></configuration>
+					</execution>
+					<execution>
+						<!-- Vite writes straight into target/classes/static -->
+						<id>npm-build</id>
+						<goals><goal>npm</goal></goals>
+						<configuration><arguments>run build</arguments></configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

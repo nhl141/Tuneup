@@ -1,6 +1,7 @@
 package com.tuneup.tuneup.config;
 
 import com.tuneup.tuneup.user.AppOidcUserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,10 +18,14 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, AppOidcUserService oidcUserService) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, AppOidcUserService oidcUserService,
+                                           @Value("${app.base-url}") String baseUrl) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html", "/error", "/actuator/health").permitAll()
+                        // SPA shell and its assets; each page checks sign-in itself, the APIs stay protected
+                        .requestMatchers(HttpMethod.GET, "/assets/**", "/favicon.svg").permitAll()
+                        .requestMatchers(HttpMethod.GET, SpaController.ROUTES).permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/services").permitAll()
                         .requestMatchers("/api/webhooks/stripe").permitAll()   // Stripe calls this; we verify its signature instead
@@ -28,8 +33,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .oauth2Login(oauth -> oauth
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService))
-                        .defaultSuccessUrl("/", true))
-                .logout(logout -> logout.logoutSuccessUrl("/"))
+                        .defaultSuccessUrl(baseUrl + "/", true))
+                .logout(logout -> logout.logoutSuccessUrl(baseUrl + "/"))
                 // API calls get a clean 401 instead of a redirect to Google
                 .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),

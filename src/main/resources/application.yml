@@ -1,1 +1,7 @@
-spring.application.name=tuneup
+spring:
+  application:
+    name: tuneup
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false

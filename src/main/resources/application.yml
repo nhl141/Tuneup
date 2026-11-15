@@ -16,3 +16,7 @@ spring:
 app:
   admin-emails: ${ADMIN_EMAILS:}
   base-url: ${APP_BASE_URL:http://localhost:8080}
+springdoc:
+  swagger-ui:
+    csrf:
+      enabled: true

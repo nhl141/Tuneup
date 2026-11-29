@@ -5,6 +5,8 @@
 ![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB)
 
+DISCLAIMER: This is not a real service (yet). 
+
 **Live demo:** _TODO: add deployed URL_ · **API docs:** [Swagger UI](http://localhost:8080/swagger-ui.html) (when running locally) · [OpenAPI spec](http://localhost:8080/v3/api-docs)
 
 TuneUp is a booking app for in-home piano tuning and repair. Customers sign in with Google, pick a service, choose a day and start time, describe their piano, and hold the appointment with a deposit paid through Stripe Checkout. A Stripe webhook confirms the booking, and admins see every booking on a dashboard where they can mark visits complete or cancel them. The backend is Spring Boot 4 on Java 25 with PostgreSQL and Flyway. The frontend is a React 19 + TypeScript single-page app built into the same jar.
